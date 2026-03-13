@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GymQuest</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0a0f;--bg2:#111119;--bg3:#1a1a28;--bg4:#222235;
+  --neon:#00ff88;--neon2:#00cc6a;--neonDim:rgba(0,255,136,0.08);--neonDim2:rgba(0,255,136,0.15);
+  --fire:#ff4444;--fire2:#ff6b35;--fireDim:rgba(255,68,68,0.1);
+  --xp:#ffd700;--xpDim:rgba(255,215,0,0.1);
+  --purple:#8b5cf6;--purpleDim:rgba(139,92,246,0.1);
+  --cyan:#06b6d4;--cyanDim:rgba(6,182,212,0.1);
+  --text:#e8e8f0;--text2:#9898a8;--text3:#58586a;
+  --glass:rgba(255,255,255,0.04);--glass2:rgba(255,255,255,0.08);--glass3:rgba(255,255,255,0.12);
+  --radius:16px;--radiusSm:10px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+h1,h2,h3,h4{font-family:'Chakra Petch',sans-serif;font-weight:700;letter-spacing:-0.02em}
+button{font-family:'Outfit',sans-serif;cursor:pointer;border:none;outline:none}
+input{font-family:'Outfit',sans-serif;outline:none}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--glass3);border-radius:2px}
+
+#app{height:100vh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;overflow:hidden;
+  background:var(--bg);border-left:1px solid var(--glass);border-right:1px solid var(--glass)}
+
+.topbar{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;
+  background:rgba(10,10,15,0.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--glass);z-index:50;flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:10px;cursor:pointer}
+.topbar-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1rem;border:2px solid var(--neon);background:var(--neonDim);transition:.3s}
+.topbar-info h4{font-size:.82rem;font-weight:600;line-height:1.2}
+.topbar-info span{font-size:.65rem;color:var(--text3)}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.topbar-right>div{display:flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600}
+.t-streak{color:var(--fire2)}.t-xp{color:var(--xp)}.t-coins{color:var(--cyan)}
+
+.main{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:20px;scroll-behavior:smooth}
+
+.bottomnav{display:flex;justify-content:space-around;align-items:center;padding:8px 0 max(12px,env(safe-area-inset-bottom));
+  background:rgba(10,10,15,0.95);backdrop-filter:blur(16px);border-top:1px solid var(--glass);flex-shrink:0;z-index:50}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 12px;cursor:pointer;
+  transition:.3s;border-radius:10px;position:relative}
+.nav-item .ni{font-size:1.25rem;transition:.3s}
+.nav-item .nl{font-size:.6rem;color:var(--text3);font-weight:500;transition:.3s}
+.nav-item.active .ni{transform:scale(1.15)}
+.nav-item.active .nl{color:var(--neon);font-weight:600}
+.nav-item.active::before{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:20px;height:3px;
+  background:var(--neon);border-radius:2px}
+.nav-badge{position:absolute;top:0;right:4px;width:16px;height:16px;background:var(--fire);border-radius:50%;
+  font-size:.55rem;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+.page{padding:20px;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--bg2);border:1px solid var(--glass);border-radius:var(--radius);padding:16px;margin-bottom:12px;transition:.3s}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-head h3{font-size:.95rem}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:50px;font-size:.62rem;font-weight:600}
+
+.btn{padding:10px 20px;border-radius:50px;font-weight:600;font-size:.82rem;transition:.3s;display:inline-flex;align-items:center;gap:6px}
+.btn-neon{background:linear-gradient(135deg,var(--neon),var(--neon2));color:var(--bg)}
+.btn-neon:hover{box-shadow:0 4px 20px rgba(0,255,136,0.3);transform:translateY(-1px)}
+.btn-neon:active{transform:scale(.97)}
+.btn-ghost{background:var(--glass);color:var(--text);border:1px solid var(--glass2)}
+.btn-ghost:hover{background:var(--glass2)}
+.btn-fire{background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff}
+.btn-sm{padding:6px 14px;font-size:.72rem}
+.btn-full{width:100%;justify-content:center}
+.btn-disabled{opacity:.4;pointer-events:none}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:flex;align-items:center;justify-content:center;
+  animation:fadeIn .2s;backdrop-filter:blur(8px)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--bg2);border:1px solid var(--glass2);border-radius:24px;padding:28px 24px;width:90%;max-width:380px;
+  animation:modalUp .35s cubic-bezier(.34,1.56,.64,1);text-align:center;position:relative;max-height:85vh;overflow-y:auto}
+@keyframes modalUp{from{transform:scale(.9) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal-close{position:absolute;top:12px;right:16px;background:none;color:var(--text3);font-size:1.2rem;cursor:pointer}
+
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
+.confetti{position:absolute;width:8px;height:8px;border-radius:2px;top:-10px;animation:confettiFall 2.5s ease-in forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1}100%{transform:translateY(100vh) rotate(720deg) scale(0);opacity:0}}
+
+.toast-container{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:250;display:flex;flex-direction:column;gap:8px;
+  pointer-events:none;width:90%;max-width:340px}
+.toast{background:var(--bg3);border:1px solid var(--glass2);border-radius:12px;padding:10px 16px;
+  font-size:.8rem;font-weight:500;display:flex;align-items:center;gap:8px;
+  animation:toastIn .4s ease,toastOut .4s ease 2s forwards;box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-12px)}}
+
+/* Dashboard */
+.dash-level{text-align:center;padding:16px;margin-bottom:4px}
+.dash-ring{width:84px;height:84px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;
+  font-size:2.2rem;position:relative;background:conic-gradient(var(--neon) 0%,var(--neon) var(--xp-pct),var(--bg4) var(--xp-pct),var(--bg4) 100%);padding:4px}
+.dash-ring-inner{width:100%;height:100%;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.dash-xp-text{font-size:.7rem;color:var(--xp);font-weight:600;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:4px}
+
+.streak-row{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.streak-dot{width:36px;height:40px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:.55rem;font-weight:600;gap:1px;transition:.3s}
+.streak-dot.done{background:var(--neonDim);color:var(--neon);border:1px solid var(--neonDim2)}
+.streak-dot.missed{background:var(--fireDim);color:var(--fire);border:1px solid rgba(255,68,68,0.2)}
+.streak-dot.today{background:linear-gradient(135deg,var(--neon),var(--cyan));color:var(--bg);border:none;box-shadow:0 0 12px rgba(0,255,136,0.3)}
+.streak-dot.future{background:var(--glass);color:var(--text3);border:1px solid var(--glass)}
+
+.hp-wrap{margin:8px 0}
+.hp-label{display:flex;justify-content:space-between;font-size:.65rem;margin-bottom:4px}
+.hp-bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.hp-fill{height:100%;border-radius:4px;transition:width .8s ease}
+
+.quest{display:flex;align-items:center;gap:12px;padding:12px;background:var(--glass);border:1px solid var(--glass);
+  border-radius:var(--radiusSm);margin-bottom:8px;transition:.3s;cursor:pointer;position:relative;overflow:hidden}
+.quest:hover{border-color:var(--glass2);background:var(--glass2)}
+.quest.completed{opacity:.55}
+.quest-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.quest-body{flex:1;min-width:0}
+.quest-body h4{font-size:.8rem;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quest-meta{display:flex;align-items:center;gap:8px;font-size:.65rem}
+.quest-meta .qxp{color:var(--xp);font-weight:600}
+.quest-meta .qdiff{color:var(--text3)}
+.qcheck{width:26px;height:26px;border-radius:50%;border:2px solid var(--glass3);display:flex;align-items:center;
+  justify-content:center;font-size:.65rem;flex-shrink:0;transition:.3s}
+.qcheck.done{background:var(--neon);border-color:var(--neon);color:var(--bg)}
+.qcheck:hover:not(.done){border-color:var(--neon);background:var(--neonDim)}
+
+/* Boss */
+.boss-card{text-align:center;padding:24px 16px;background:linear-gradient(180deg,rgba(139,92,246,0.08),var(--bg2));
+  border:1px solid rgba(139,92,246,0.15);border-radius:var(--radius);margin-bottom:16px}
+.boss-emoji{font-size:3.5rem;margin-bottom:8px;display:block;animation:bossPulse 3s ease-in-out infinite}
+@keyframes bossPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.boss-hp{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.boss-hp-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--purple),var(--fire));transition:width 1s ease}
+.boss-atk{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--glass);border-radius:var(--radiusSm);
+  font-size:.78rem;margin-bottom:6px}
+.boss-atk .an{flex:1;font-weight:500}
+.boss-atk .ad{font-size:.7rem;color:var(--neon);font-weight:600}
+
+/* Leaderboard */
+.lb-tabs{display:flex;gap:8px;margin-bottom:16px}
+.lb-tab{padding:6px 16px;border-radius:50px;font-size:.75rem;font-weight:600;background:var(--glass);color:var(--text3);
+  cursor:pointer;transition:.3s;border:1px solid transparent}
+.lb-tab.active{background:var(--neonDim);color:var(--neon);border-color:var(--neonDim2)}
+.lb-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radiusSm);margin-bottom:6px;background:var(--glass);transition:.3s}
+.lb-item.me{background:var(--neonDim);border:1px solid var(--neonDim2)}
+.lb-rank{width:28px;text-align:center;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:.9rem}
+.lb-avi{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;background:var(--glass2)}
+.lb-info{flex:1}
+.lb-info h4{font-size:.8rem;font-weight:600}
+.lb-info span{font-size:.65rem;color:var(--text3)}
+.lb-xp{font-family:'Chakra Petch',sans-serif;font-size:.82rem;font-weight:700;color:var(--xp)}
+
+/* Shop */
+.shop-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--glass);border-radius:var(--radiusSm);
+  margin-bottom:8px;border:1px solid var(--glass)}
+.shop-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;background:var(--glass2)}
+.shop-info{flex:1}
+.shop-info h4{font-size:.82rem;font-weight:600;margin-bottom:1px}
+.shop-info p{font-size:.68rem;color:var(--text3)}
+.shop-price{display:flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:var(--cyan)}
+
+/* Profile */
+.pf-header{text-align:center;padding:20px}
+.pf-avatar{width:90px;height:90px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;background:var(--neonDim);border:3px solid var(--neon)}
+.pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.ps{text-align:center;background:var(--glass);border-radius:var(--radiusSm);padding:12px 8px}
+.ps .v{font-family:'Chakra Petch',sans-serif;font-size:1.1rem;font-weight:700}
+.ps .l{font-size:.6rem;color:var(--text3);margin-top:2px}
+.badge-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.badge{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  background:var(--glass);border:1px solid var(--glass2);transition:.3s;cursor:pointer;position:relative}
+.badge:hover{transform:scale(1.1)}
+.badge.locked{opacity:.3;filter:grayscale(1)}
+.badge-tip{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  background:var(--bg3);border:1px solid var(--glass2);border-radius:8px;padding:6px 10px;font-size:.65rem;white-space:nowrap;z-index:10}
+.badge:hover .badge-tip{display:block}
+
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--glass)}
+.setting-row:last-child{border:none}
+.s-label{font-size:.85rem;font-weight:500}
+.s-desc{font-size:.68rem;color:var(--text3);margin-top:2px}
+.toggle{width:44px;height:24px;border-radius:12px;background:var(--bg4);cursor:pointer;position:relative;transition:.3s;flex-shrink:0}
+.toggle.on{background:var(--neon2)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;
+  transition:.3s;box-shadow:0 2px 4px rgba(0,0,0,0.3)}
+.toggle.on::after{left:22px}
+
+.lu-emoji{font-size:4rem;display:block;margin-bottom:12px;animation:levelBounce .8s ease}
+@keyframes levelBounce{0%{transform:scale(0) rotate(-20deg)}60%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+.reward-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--glass);border-radius:8px;font-size:.78rem;margin-bottom:6px}
+
+@keyframes punishFlash{0%{background:var(--bg)}15%{background:rgba(255,68,68,0.15)}100%{background:var(--bg)}}
+.punish-flash{animation:punishFlash 1s ease}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const S = {
+  page:'dashboard',
+  u:{name:'FitWarrior_23',cls:'Iron Paladin',emoji:'🧙',level:14,xp:2840,xpNext:4000,hp:85,maxHp:100,
+    streak:4,bestStreak:23,coins:1250,totalXp:38400,guild:'Iron Wolves'},
+  quests:[
+    {id:1,icon:'🏋️',name:'Upper Body Day',desc:'Complete push workout',xp:150,diff:'Medium',done:false,col:'var(--neon)'},
+    {id:2,icon:'💧',name:'Hydration Check',desc:'Drink 8 glasses of water',xp:50,diff:'Easy',done:false,col:'var(--cyan)'},
+    {id:3,icon:'🥗',name:'Clean Meal',desc:'Hit protein macro target',xp:75,diff:'Medium',done:false,col:'var(--neon2)'},
+    {id:4,icon:'🛌',name:'Sleep Before 11 PM',desc:'Lights out by 11:00 PM',xp:75,diff:'Easy',done:false,col:'var(--purple)'},
+    {id:5,icon:'🏃',name:'10K Steps',desc:'Walk at least 10,000 steps',xp:100,diff:'Medium',done:false,col:'var(--fire2)'},
+    {id:6,icon:'🧘',name:'5-Min Stretch',desc:'Post-workout mobility',xp:40,diff:'Easy',done:false,col:'var(--purple)'},
+  ],
+  week:[{d:'M',s:'done'},{d:'T',s:'done'},{d:'W',s:'done'},{d:'T',s:'done'},{d:'F',s:'today'},{d:'S',s:'future'},{d:'S',s:'future'}],
+  boss:{name:'The Iron Golem',emoji:'🗿',hp:65,maxHp:100,desc:'Defeat by completing 20 quests this week',reward:'500 XP + Rare Helm',
+    atks:[{i:'⚔️',n:'Complete 5 gym sessions',d:'-20 HP',done:true},{i:'💧',n:'7-day hydration streak',d:'-15 HP',done:true},
+      {i:'🏃',n:'Run 15km total',d:'-20 HP',done:false},{i:'🥗',n:'5 clean meal days',d:'-15 HP',done:false},
+      {i:'🛌',n:'Sleep score avg > 80',d:'-30 HP',done:false}]},
+  lb:[
+    {r:1,n:'XxGainzLord',e:'🦁',lv:22,xp:52400,g:'Beast Mode'},
+    {r:2,n:'IronMaiden_',e:'👩‍🦰',lv:21,xp:48900,g:'Steel Sisters'},
+    {r:3,n:'SwolePatro1',e:'🐺',lv:19,xp:44200,g:'Iron Wolves'},
+    {r:4,n:'FitWarrior_23',e:'🧙',lv:14,xp:38400,g:'Iron Wolves',me:true},
+    {r:5,n:'CardioQueen',e:'🏃‍♀️',lv:13,xp:35100,g:'Endurance Elite'},
+    {r:6,n:'BenchBro99',e:'🦍',lv:12,xp:31800,g:'Beast Mode'},
+    {r:7,n:'YogaFlame',e:'🧘',lv:11,xp:28400,g:'Zen Warriors'},
+    {r:8,n:'DeadliftDan',e:'🐻',lv:10,xp:25600,g:'Iron Wolves'}],
+  lbTab:'global',
+  badges:[{e:'🔥',n:'7-Day Streak',u:1},{e:'🏋️',n:'100 Workouts',u:1},{e:'💀',n:'Boss Slayer',u:1},
+    {e:'⚡',n:'Speed Demon',u:1},{e:'🎯',n:'Perfect Week',u:1},{e:'🌙',n:'Night Owl',u:0},
+    {e:'🏆',n:'Top 10',u:0},{e:'💎',n:'Diamond Rank',u:0},{e:'👑',n:'Guild Leader',u:0},{e:'🌟',n:'30-Day Streak',u:0}],
+  shop:[{e:'⚔️',n:'Flame Sword Skin',d:'Epic avatar weapon',p:500},{e:'🛡️',n:'Crystal Shield',d:'Legendary defense aura',p:800},
+    {e:'👑',n:'Crown of Gains',d:'Rare headgear',p:1200},{e:'🎨',n:'Neon Trail Effect',d:'Profile visual effect',p:300},
+    {e:'🐉',n:'Dragon Pet',d:'Follows your avatar',p:2000},{e:'💀',n:'Skull Title Frame',d:'Profile border',p:400}],
+  settings:{stake:false,notifs:true,guild:true,dark:false,sound:true},
+  modal:null,toasts:[],confetti:false,
+  nq:{name:'',icon:'🏋️',xp:100,diff:'Medium'}
+};
+
+function toast(msg,ico='⚡'){S.toasts.push({msg,ico,id:Date.now()});R();setTimeout(()=>{S.toasts.shift();R()},2500)}
+function boom(){S.confetti=true;R();setTimeout(()=>{S.confetti=false;R()},3000)}
+function addXP(n){
+  S.u.xp+=n;S.u.totalXp+=n;
+  if(S.u.xp>=S.u.xpNext){S.u.xp-=S.u.xpNext;S.u.level++;S.u.xpNext=Math.floor(S.u.xpNext*1.25);S.u.coins+=200;S.modal='levelup';boom()}
+  R();
+}
+function loseHP(n){
+  S.u.hp=Math.max(0,S.u.hp-n);
+  const el=document.getElementById('app');el.classList.add('punish-flash');
+  setTimeout(()=>el.classList.remove('punish-flash'),1000);R();
+}
+function completeQuest(id){
+  const q=S.quests.find(x=>x.id===id);if(!q||q.done)return;
+  q.done=true;toast(`+${q.xp} XP — ${q.name}`,'✅');addXP(q.xp);
+  S.u.coins+=Math.floor(q.xp/5);S.boss.hp=Math.max(0,S.boss.hp-5);boom();
+}
+function skipQuest(id){
+  const q=S.quests.find(x=>x.id===id);if(!q||q.done)return;
+  q.done=true;const loss=Math.floor(q.xp/10)+5;
+  loseHP(loss);S.u.xp=Math.max(0,S.u.xp-Math.floor(q.xp/3));
+  toast(`-${loss} HP! Quest skipped 💀`,'💀');
+  if(S.settings.stake){S.u.coins=Math.max(0,S.u.coins-50);toast('-50 coins! Stakes penalty','💸')}
+}
+function addQuest(){
+  if(!S.nq.name.trim())return;
+  S.quests.push({id:Date.now(),icon:S.nq.icon,name:S.nq.name,desc:'Custom quest',xp:S.nq.xp,diff:S.nq.diff,done:false,col:'var(--cyan)'});
+  S.modal=null;S.nq={name:'',icon:'🏋️',xp:100,diff:'Medium'};toast('New quest added!','🎯');R();
+}
+function buyItem(idx){
+  const it=S.shop[idx];if(S.u.coins<it.p)return;
+  S.u.coins-=it.p;toast(`${it.n} purchased!`,'🎁');boom();R();
+}
+
+function R(){
+  const app=document.getElementById('app');
+  const pct=Math.round((S.u.xp/S.u.xpNext)*100);
+  const hpPct=Math.round((S.u.hp/S.u.maxHp)*100);
+  const hpCol=hpPct>60?'linear-gradient(90deg,var(--neon),var(--cyan))':hpPct>30?'linear-gradient(90deg,var(--xp),var(--fire2))':'linear-gradient(90deg,var(--fire),var(--fire2))';
+  const done=S.quests.filter(q=>q.done).length;const total=S.quests.length;
+
+  let h=`<div class="topbar"><div class="topbar-left" onclick="S.page='profile';R()">
+    <div class="topbar-avatar">${S.u.emoji}</div><div class="topbar-info"><h4>${S.u.name}</h4><span>Lv.${S.u.level} ${S.u.cls}</span></div></div>
+    <div class="topbar-right"><div class="t-streak">🔥 ${S.u.streak}</div><div class="t-xp">⚡ ${S.u.xp.toLocaleString()}</div><div class="t-coins">💎 ${S.u.coins.toLocaleString()}</div></div></div>`;
+  h+=`<div class="main">`;
+
+  // PAGES
+  if(S.page==='dashboard'){
+    h+=`<div class="page"><div class="card"><div class="dash-level">
+      <div class="dash-ring" style="--xp-pct:${pct}%"><div class="dash-ring-inner">${S.u.emoji}</div></div>
+      <h3>Level ${S.u.level} — ${S.u.cls}</h3><p style="font-size:.72rem;color:var(--text3)">Guild: ${S.u.guild}</p>
+      <div class="dash-xp-text">⚡ ${S.u.xp.toLocaleString()} / ${S.u.xpNext.toLocaleString()} XP</div></div>
+      <div class="streak-row">${S.week.map(w=>`<div class="streak-dot ${w.s}"><span style="font-size:.55rem;font-weight:700">${w.d}</span><span style="font-size:.7rem">${w.s==='done'?'🔥':w.s==='today'?'⚡':w.s==='missed'?'💀':'·'}</span></div>`).join('')}</div>
+      <div class="hp-wrap"><div class="hp-label"><span style="color:var(--fire)">❤️ HP</span><span style="color:var(--text3)">${S.u.hp}/${S.u.maxHp}</span></div>
+      <div class="hp-bar"><div class="hp-fill" style="width:${hpPct}%;background:${hpCol}"></div></div></div></div>
+      <div class="section-head"><h3>⚔️ Daily Quests <span style="font-size:.72rem;color:var(--text3);font-weight:400;font-family:Outfit">(${done}/${total})</span></h3>
+      <span style="color:var(--neon);font-weight:600;font-size:.75rem;cursor:pointer" onclick="S.modal='addquest';R()">+ Add</span></div>`;
+    S.quests.forEach(q=>{
+      h+=`<div class="quest ${q.done?'completed':''}"><div class="quest-icon" style="background:${q.done?'var(--glass)':q.col+'15'}">${q.icon}</div>
+        <div class="quest-body"><h4 style="${q.done?'text-decoration:line-through;opacity:.6':''}">${q.name}</h4>
+        <div class="quest-meta"><span class="qxp">+${q.xp} XP</span><span class="qdiff">${q.diff}</span></div></div>`;
+      if(q.done)h+=`<div class="qcheck done">✓</div>`;
+      else h+=`<div style="display:flex;gap:6px"><button class="btn btn-sm btn-fire" onclick="event.stopPropagation();skipQuest(${q.id})" title="Skip (Punishment)">✕</button><div class="qcheck" onclick="event.stopPropagation();completeQuest(${q.id})"></div></div>`;
+      h+=`</div>`;
+    });
+    if(done===total)h+=`<div style="text-align:center;padding:20px;margin-top:8px"><div style="font-size:2rem;margin-bottom:8px">🎉</div><h4 style="color:var(--neon);font-size:.95rem">All Quests Complete!</h4><p style="font-size:.78rem;color:var(--text3);margin-top:4px">You crushed it today, warrior!</p></div>`;
+    const bPct=100-Math.round((S.boss.hp/S.boss.maxHp)*100);
+    h+=`<div class="card" style="margin-top:8px;cursor:pointer;border-color:rgba(139,92,246,0.15);background:linear-gradient(135deg,rgba(139,92,246,0.04),var(--bg2))" onclick="S.page='boss';R()">
+      <div style="display:flex;align-items:center;gap:12px"><span style="font-size:2rem">${S.boss.emoji}</span><div style="flex:1">
+      <h4 style="font-size:.85rem">${S.boss.name}</h4><div style="height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:6px"><div style="height:100%;width:${bPct}%;background:linear-gradient(90deg,var(--purple),var(--neon));border-radius:3px;transition:width .8s"></div></div></div>
+      <span style="font-size:.75rem;color:var(--purple);font-weight:600">${bPct}%</span></div></div></div>`;
+
+  } else if(S.page==='boss'){
+    const bPct=Math.round((S.boss.hp/S.boss.maxHp)*100);
+    h+=`<div class="page"><div class="boss-card"><span class="boss-emoji">${S.boss.emoji}</span><h2>${S.boss.name}</h2>
+      <p style="font-size:.8rem;color:var(--text2);margin-bottom:16px">${S.boss.desc}</p>
+      <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--text3);margin-bottom:4px"><span>Boss HP</span><span>${S.boss.hp}/${S.boss.maxHp}</span></div>
+      <div class="boss-hp"><div class="boss-hp-fill" style="width:${bPct}%"></div></div>
+      <div style="display:flex;gap:8px;justify-content:center"><span class="tag" style="background:var(--purpleDim);color:var(--purple)">🏆 ${S.boss.reward}</span>
+      <span class="tag" style="background:var(--fireDim);color:var(--fire)">⏰ 3 days left</span></div></div>
+      <div class="section-head"><h3>⚔️ Attack Objectives</h3></div>`;
+    S.boss.atks.forEach(a=>{h+=`<div class="boss-atk" style="${a.done?'opacity:.5':''}"><span style="font-size:1.1rem">${a.i}</span><span class="an" style="${a.done?'text-decoration:line-through':''}">${a.n}</span><span class="ad">${a.done?'✅ Done':a.d}</span></div>`});
+    h+=`<div class="card" style="margin-top:16px;text-align:center"><h4 style="font-size:.85rem;margin-bottom:8px;color:var(--fire)">💀 Boss Penalty</h4>
+      <p style="font-size:.78rem;color:var(--text2)">If the boss survives, you lose <strong style="color:var(--fire)">15 HP</strong>, <strong style="color:var(--fire)">200 XP</strong>, and your guild rank drops.</p></div>`;
+    if(S.boss.hp<=0)h+=`<div style="text-align:center;padding:24px;margin-top:12px"><div style="font-size:3rem;margin-bottom:8px">💀➡️🏆</div><h3 style="color:var(--neon)">BOSS DEFEATED!</h3><p style="font-size:.8rem;color:var(--text2);margin:8px 0 16px">Collect your reward!</p>
+      <button class="btn btn-neon" onclick="toast('${S.boss.reward} claimed!','🏆');addXP(500)">Claim Reward</button></div>`;
+    h+=`</div>`;
+
+  } else if(S.page==='leaderboard'){
+    h+=`<div class="page"><div class="section-head"><h3>🏆 Leaderboard</h3></div>
+      <div class="lb-tabs">${['global','guild','friends'].map(t=>`<div class="lb-tab ${S.lbTab===t?'active':''}" onclick="S.lbTab='${t}';R()">${t[0].toUpperCase()+t.slice(1)}</div>`).join('')}</div>`;
+    S.lb.forEach((u,i)=>{
+      h+=`<div class="lb-item ${u.me?'me':''}"><div class="lb-rank" style="color:${i===0?'var(--xp)':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--text3)'}">${i<3?['👑','🥈','🥉'][i]:u.r}</div>
+        <div class="lb-avi">${u.e}</div><div class="lb-info"><h4>${u.n}${u.me?' (You)':''}</h4><span>Lv.${u.lv} • ${u.g}</span></div>
+        <div class="lb-xp">${(u.xp/1000).toFixed(1)}K</div></div>`;
+    });
+    h+=`<div class="card" style="margin-top:16px;text-align:center"><p style="font-size:.78rem;color:var(--text3)">Complete more quests to climb ranks! Top 3 earn monthly prizes 💰</p></div></div>`;
+
+  } else if(S.page==='shop'){
+    h+=`<div class="page"><div class="section-head"><h3>🛒 Loot Shop</h3><span style="color:var(--cyan);font-weight:600;font-size:.8rem">💎 ${S.u.coins.toLocaleString()}</span></div>`;
+    S.shop.forEach((it,idx)=>{
+      h+=`<div class="shop-item"><div class="shop-ico">${it.e}</div><div class="shop-info"><h4>${it.n}</h4><p>${it.d}</p></div>
+        <div style="text-align:right"><div class="shop-price">💎 ${it.p}</div>
+        <button class="btn btn-sm ${S.u.coins>=it.p?'btn-neon':'btn-ghost btn-disabled'}" style="margin-top:4px" onclick="buyItem(${idx})">${S.u.coins>=it.p?'Buy':'Need more'}</button></div></div>`;
+    });
+    h+=`</div>`;
+
+  } else if(S.page==='profile'){
+    h+=`<div class="page"><div class="pf-header"><div class="pf-avatar">${S.u.emoji}</div><h2>${S.u.name}</h2>
+      <p style="font-size:.78rem;color:var(--text3)">Lv.${S.u.level} ${S.u.cls} • ${S.u.guild}</p></div>
+      <div class="pf-stats">
+        <div class="ps"><div class="v" style="color:var(--xp)">${(S.u.totalXp/1000).toFixed(1)}K</div><div class="l">Total XP</div></div>
+        <div class="ps"><div class="v" style="color:var(--fire2)">${S.u.bestStreak}</div><div class="l">Best Streak</div></div>
+        <div class="ps"><div class="v" style="color:var(--cyan)">${S.u.coins}</div><div class="l">Coins</div></div>
+        <div class="ps"><div class="v" style="color:var(--neon)">${S.badges.filter(b=>b.u).length}</div><div class="l">Badges</div></div></div>
+      <div class="card"><div class="section-head"><h3>🏅 Badges</h3><span style="font-size:.72rem;color:var(--text3)">${S.badges.filter(b=>b.u).length}/${S.badges.length}</span></div>
+        <div class="badge-grid">${S.badges.map(b=>`<div class="badge ${b.u?'':'locked'}">${b.e}<div class="badge-tip">${b.n}${b.u?'':' 🔒'}</div></div>`).join('')}</div></div>
+      <div class="card"><div class="section-head"><h3>⚙️ Settings</h3></div>`;
+    const sets=[
+      {k:'stake',l:'💸 Stakes Mode',d:'Lose 50 coins for every skipped quest'},
+      {k:'notifs',l:'🔔 Push Notifications',d:'Quest reminders and streak alerts'},
+      {k:'guild',l:'🛡️ Guild Alerts',d:'Guildmate activity notifications'},
+      {k:'dark',l:'💀 Dark Punishments',d:'Harsher penalties for skipped quests'},
+      {k:'sound',l:'🔊 Sound Effects',d:'XP and level-up sounds'}
+    ];
+    sets.forEach(s=>{
+      h+=`<div class="setting-row"><div><div class="s-label">${s.l}</div><div class="s-desc">${s.d}</div></div>
+        <div class="toggle ${S.settings[s.k]?'on':''}" onclick="S.settings.${s.k}=!S.settings.${s.k};${s.k==='stake'?`toast(S.settings.stake?'Stakes Mode ON — no excuses!':'Stakes Mode OFF',S.settings.stake?'💸':'😌');`:(s.k==='dark'?`toast(S.settings.dark?'Dark mode activated... 💀':'Mercy granted','💀');`:'')}R()"></div></div>`;
+    });
+    h+=`</div><div class="card" style="text-align:center"><p style="font-size:.72rem;color:var(--text3)">Joined Jan 12, 2026</p>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="if(confirm('Reset all progress?'))location.reload()">Reset Progress</button></div></div>`;
+  }
+  h+=`</div>`; // close main
+
+  // BOTTOM NAV
+  h+=`<div class="bottomnav">`;
+  const tabs=[{p:'dashboard',i:'⚔️',l:'Quests',badge:done<total?total-done:0},{p:'boss',i:'👹',l:'Boss'},{p:'leaderboard',i:'🏆',l:'Ranks'},{p:'shop',i:'🛒',l:'Shop'},{p:'profile',i:'👤',l:'Profile'}];
+  tabs.forEach(t=>{
+    h+=`<div class="nav-item ${S.page===t.p?'active':''}" onclick="S.page='${t.p}';R()"><span class="ni">${t.i}</span><span class="nl">${t.l}</span>${t.badge?`<span class="nav-badge">${t.badge}</span>`:''}</div>`;
+  });
+  h+=`</div>`;
+
+  // MODALS
+  if(S.modal==='levelup'){
+    h+=`<div class="overlay" onclick="S.modal=null;R()"><div class="modal" onclick="event.stopPropagation()">
+      <span class="lu-emoji">🎉</span><h2 style="font-size:1.5rem;background:linear-gradient(135deg,var(--xp),var(--fire2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px">LEVEL ${S.u.level}!</h2>
+      <p style="font-size:.85rem;color:var(--text2);margin-bottom:20px">You've ascended, warrior!</p>
+      <div class="reward-item"><span>🪙</span> +200 Coins reward</div><div class="reward-item"><span>❤️</span> HP fully restored</div><div class="reward-item"><span>⚡</span> XP multiplier increased</div>
+      <button class="btn btn-neon btn-full" style="margin-top:16px" onclick="S.modal=null;S.u.hp=S.u.maxHp;R()">Continue Quest</button></div></div>`;
+  }
+  if(S.modal==='addquest'){
+    const icons=['🏋️','🏃','💧','🥗','🧘','🛌','🚴','🏊','🥊','💪'];
+    h+=`<div class="overlay" onclick="S.modal=null;R()"><div class="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="S.modal=null;R()">✕</button>
+      <h3 style="font-size:1.1rem;margin-bottom:16px">⚔️ Create New Quest</h3>
+      <div style="text-align:left;display:flex;flex-direction:column;gap:12px">
+      <div><label style="font-size:.72rem;color:var(--text3);display:block;margin-bottom:4px">Quest Icon</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${icons.map(e=>`<div style="width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer;background:${S.nq.icon===e?'var(--neonDim)':'var(--glass)'};border:1px solid ${S.nq.icon===e?'var(--neonDim2)':'transparent'};transition:.2s" onclick="S.nq.icon='${e}';R()">${e}</div>`).join('')}</div></div>
+      <div><label style="font-size:.72rem;color:var(--text3);display:block;margin-bottom:4px">Quest Name</label>
+      <input id="qni" type="text" placeholder="e.g. 50 Push-ups" value="${S.nq.name}" style="width:100%;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--glass2);color:var(--text);font-size:.85rem" oninput="S.nq.name=this.value"></div>
+      <div><label style="font-size:.72rem;color:var(--text3);display:block;margin-bottom:4px">XP Reward</label>
+      <div style="display:flex;gap:4px">${[50,100,150,200].map(v=>`<button class="btn btn-sm ${S.nq.xp===v?'btn-neon':'btn-ghost'}" style="flex:1" onclick="S.nq.xp=${v};R()">${v}</button>`).join('')}</div></div>
+      <div><label style="font-size:.72rem;color:var(--text3);display:block;margin-bottom:4px">Difficulty</label>
+      <div style="display:flex;gap:6px">${['Easy','Medium','Hard','Epic'].map(d=>`<button class="btn btn-sm ${S.nq.diff===d?'btn-neon':'btn-ghost'}" style="flex:1" onclick="S.nq.diff='${d}';R()">${d}</button>`).join('')}</div></div>
+      <button class="btn btn-neon btn-full" style="margin-top:4px" onclick="addQuest()">⚔️ Create Quest</button></div></div></div>`;
+  }
+
+  // TOASTS
+  if(S.toasts.length)h+=`<div class="toast-container">${S.toasts.map(t=>`<div class="toast"><span>${t.ico}</span>${t.msg}</div>`).join('')}</div>`;
+
+  // CONFETTI
+  if(S.confetti){
+    const cols=['var(--neon)','var(--xp)','var(--fire)','var(--purple)','var(--cyan)','#fff'];
+    h+=`<div class="confetti-container">${Array.from({length:40}).map((_,i)=>`<div class="confetti" style="left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-delay:${Math.random()}s;animation-duration:${1.5+Math.random()*1.5}s;width:${4+Math.random()*6}px;height:${4+Math.random()*6}px;border-radius:${Math.random()>.5?'50%':'2px'}"></div>`).join('')}</div>`;
+  }
+
+  app.innerHTML=h;
+  // Focus input if add quest modal
+  if(S.modal==='addquest'){const inp=document.getElementById('qni');if(inp)setTimeout(()=>inp.focus(),100)}
+}
+
+R();
+</script>
+</body>
+</html>
